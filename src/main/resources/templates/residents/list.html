@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!--
+  Vista: lista de residentes (GET /residentes).
+  Muestra tarjetas de resumen, buscador (formulario GET) y la tabla con acciones.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Residentes')}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('residentes')}"></aside>
+
+    <main class="content">
+        <header class="page-header">
+            <div>
+                <h1>Gestión de residentes</h1>
+                <p class="subtitle">17 torres · 272 apartamentos</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/residentes/nuevo}">+ Nuevo residente</a>
+        </header>
+
+        <!-- Mensajes despues de registrar, actualizar o eliminar (flash attributes) -->
+        <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+        <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+        <!-- Tarjetas de resumen -->
+        <section class="cards">
+            <article class="card">
+                <span class="card-label">Total residentes</span>
+                <strong class="card-value" th:text="${totalResidents}">0</strong>
+            </article>
+            <article class="card">
+                <span class="card-label">Activos</span>
+                <strong class="card-value value-active" th:text="${activeResidents}">0</strong>
+            </article>
+            <article class="card">
+                <span class="card-label">Inactivos</span>
+                <strong class="card-value value-inactive" th:text="${totalResidents - activeResidents}">0</strong>
+            </article>
+        </section>
+
+        <!-- Buscador: formulario con metodo GET (los datos viajan en la URL ?buscar=...) -->
+        <form class="search" th:action="@{/residentes}" method="get">
+            <input type="search" name="buscar" th:value="${searchText}"
+                   placeholder="Buscar por nombre o documento" aria-label="Buscar residente">
+            <button type="submit" class="btn btn-secondary">Buscar</button>
+            <a class="btn btn-link" th:href="@{/residentes}" th:if="${searchText != null and !#strings.isEmpty(searchText)}">Limpiar</a>
+        </form>
+
+        <!-- Tabla de residentes -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Residente</th>
+                    <th>Documento</th>
+                    <th>Torre / Apto</th>
+                    <th>Celular</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th class="actions-col">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(residents)}">
+                    <td colspan="7" class="empty">No se encontraron residentes.</td>
+                </tr>
+                <tr th:each="resident : ${residents}">
+                    <td>
+                        <strong th:text="${resident.fullName}">Nombre</strong>
+                        <small class="muted" th:text="${resident.email ?: 'Sin correo'}">correo</small>
+                    </td>
+                    <td th:text="${resident.documentType + ' ' + resident.documentNumber}">CC 123</td>
+                    <td th:text="${'T' + resident.apartment.tower.towerNumber + ' - ' + resident.apartment.number}">T1 - 101</td>
+                    <td th:text="${resident.phone}">300</td>
+                    <td th:text="${resident.residentType}">PROPIETARIO</td>
+                    <td>
+                        <span class="pill"
+                              th:classappend="${resident.status.name() == 'ACTIVO'} ? 'pill-active' : 'pill-inactive'"
+                              th:text="${resident.status.name() == 'ACTIVO'} ? 'Activo' : 'Inactivo'">Activo</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                        <a class="btn btn-small btn-edit"
+                           th:href="@{/residentes/{id}/editar(id=${resident.id})}">Editar</a>
+                        <!-- Eliminar usa un formulario POST porque modifica datos -->
+                        <form class="delete-form" method="post"
+                              th:action="@{/residentes/{id}/eliminar(id=${resident.id})}"
+                              th:data-name="${resident.fullName}">
+                            <button type="submit" class="btn btn-small btn-delete">Eliminar</button>
+                        </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="muted" th:text="${'Mostrando ' + #lists.size(residents) + ' residente(s)'}"></p>
+    </main>
+</div>
+
+<script>
+    // Pide confirmacion antes de enviar el formulario de eliminar
+    document.querySelectorAll('.delete-form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!confirm('¿Seguro que desea eliminar a ' + form.dataset.name + '?')) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
+</body>
+</html>

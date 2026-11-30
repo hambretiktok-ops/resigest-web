@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!--
+  Vista: formulario de registro y edicion de residentes.
+  - Registrar: POST /residentes
+  - Editar:    POST /residentes/{id}
+  th:object enlaza el formulario con el objeto ResidentForm del controlador;
+  th:field llena cada campo y th:errors muestra los mensajes de validacion del servidor.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head((${residentId == null} ? 'Registrar residente' : 'Editar residente'))}"></head>
+<body>
+<div class="app">
+    <aside th:replace="~{fragments/layout :: sidebar('residentes')}"></aside>
+
+    <main class="content">
+        <header class="page-header">
+            <div>
+                <h1 th:text="${residentId == null} ? 'Registrar residente' : 'Editar residente'">Registrar residente</h1>
+                <p class="subtitle">Los campos marcados con * son obligatorios</p>
+            </div>
+        </header>
+
+        <!-- novalidate: las validaciones las hace el servidor (Bean Validation) -->
+        <form class="form-card" method="post" novalidate
+              th:action="${residentId == null} ? @{/residentes} : @{/residentes/{id}(id=${residentId})}"
+              th:object="${residentForm}">
+
+            <!-- Errores generales (no ligados a un campo) -->
+            <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                <p th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+            </div>
+
+            <fieldset>
+                <legend>Datos personales</legend>
+                <div class="grid">
+                    <div class="field">
+                        <label for="documentType">Tipo de documento *</label>
+                        <select id="documentType" th:field="*{documentType}" th:errorclass="input-error">
+                            <option value="">Seleccione…</option>
+                            <option th:each="type : ${documentTypes}" th:value="${type}" th:text="${type}"></option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('documentType')}" th:errors="*{documentType}"></small>
+                    </div>
+                    <div class="field">
+                        <label for="documentNumber">Número de documento *</label>
+                        <input type="text" id="documentNumber" th:field="*{documentNumber}" th:errorclass="input-error" maxlength="20">
+                        <small class="field-error" th:if="${#fields.hasErrors('documentNumber')}" th:errors="*{documentNumber}"></small>
+                    </div>
+                    <div class="field">
+                        <label for="firstName">Nombres *</label>
+                        <input type="text" id="firstName" th:field="*{firstName}" th:errorclass="input-error" maxlength="60">
+                        <small class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></small>
+                    </div>
+                    <div class="field">
+                        <label for="lastName">Apellidos *</label>
+                        <input type="text" id="lastName" th:field="*{lastName}" th:errorclass="input-error" maxlength="60">
+                        <small class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></small>
+                    </div>
+                    <div class="field">
+                        <label for="phone">Celular *</label>
+                        <input type="tel" id="phone" th:field="*{phone}" th:errorclass="input-error" maxlength="10" placeholder="3001234567">
+                        <small class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+                    </div>
+                    <div class="field">
+                        <label for="email">Correo electrónico</label>
+                        <input type="email" id="email" th:field="*{email}" th:errorclass="input-error" maxlength="100" placeholder="opcional">
+                        <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Vivienda</legend>
+                <div class="grid">
+                    <div class="field">
+                        <label for="towerNumber">Torre *</label>
+                        <select id="towerNumber" th:field="*{towerNumber}" th:errorclass="input-error">
+                            <option value="">Seleccione…</option>
+                            <option th:each="tower : ${towers}" th:value="${tower.towerNumber}" th:text="${tower.name}"></option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('towerNumber')}" th:errors="*{towerNumber}"></small>
+                    </div>
+                    <div class="field">
+                        <label for="apartmentNumber">Apartamento *</label>
+                        <input type="text" id="apartmentNumber" th:field="*{apartmentNumber}" th:errorclass="input-error" maxlength="3" placeholder="Ej: 204">
+                        <small class="field-error" th:if="${#fields.hasErrors('apartmentNumber')}" th:errors="*{apartmentNumber}"></small>
+                    </div>
+                    <div class="field">
+                        <label for="residentType">Tipo de residente *</label>
+                        <select id="residentType" th:field="*{residentType}" th:errorclass="input-error">
+                            <option value="">Seleccione…</option>
+                            <option th:each="type : ${residentTypes}" th:value="${type}" th:text="${type}"></option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('residentType')}" th:errors="*{residentType}"></small>
+                    </div>
+                    <div class="field">
+                        <label for="status">Estado *</label>
+                        <select id="status" th:field="*{status}" th:errorclass="input-error">
+                            <option th:each="item : ${statuses}" th:value="${item}" th:text="${item}"></option>
+                        </select>
+                        <small class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></small>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="form-actions">
+                <a class="btn btn-secondary" th:href="@{/residentes}">Cancelar</a>
+                <button type="submit" class="btn btn-primary"
+                        th:text="${residentId == null} ? 'Registrar residente' : 'Guardar cambios'">Guardar</button>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

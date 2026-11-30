@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!--
+  Fragmentos reutilizables (Thymeleaf): cabecera <head> y barra lateral.
+  Las paginas los incluyen con th:replace para no repetir codigo.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | ResiGest'">ResiGest</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+
+<!-- Barra lateral con los 8 modulos de ResiGest; el parametro "active" marca el modulo actual -->
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <div class="brand">
+        <span class="brand-logo">R</span>
+        <div>
+            <strong>ResiGest</strong>
+            <small>Conjunto Residencial</small>
+        </div>
+    </div>
+    <nav class="menu">
+        <span class="menu-item disabled" title="Próximamente">Dashboard</span>
+        <span class="menu-item disabled" title="Próximamente">Visitantes</span>
+        <span class="menu-item disabled" title="Próximamente">Autorizaciones</span>
+        <a class="menu-item" th:href="@{/residentes}"
+           th:classappend="${active == 'residentes'} ? 'active'">Residentes</a>
+        <span class="menu-item disabled" title="Próximamente">Incidentes</span>
+        <span class="menu-item disabled" title="Próximamente">Mudanzas</span>
+        <span class="menu-item disabled" title="Próximamente">Reportes</span>
+        <span class="menu-item disabled" title="Próximamente">Usuarios</span>
+    </nav>
+    <p class="sidebar-footer">Módulo de Gestión de Residentes<br>Spring Boot + Hibernate</p>
+</aside>
+
+</body>
+</html>
