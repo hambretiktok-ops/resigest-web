@@ -1,0 +1,17 @@
+# Compilados de Maven
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+nbproject/private/
+nbactions.xml
+.settings/
+.classpath
+.project
+.factorypath
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
