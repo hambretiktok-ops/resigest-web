@@ -18,3 +18,5 @@ Thumbs.db
 
 # Dependencias de las pruebas
 node_modules/
+
+pruebas/resultados/
