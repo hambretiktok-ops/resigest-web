@@ -1,0 +1,14 @@
+{
+  "name": "resigest-pruebas",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Pruebas funcionales del modulo de residentes (GA7-220501096-AA3-EV02)",
+  "scripts": { "pruebas": "node pruebas.js" },
+  "dependencies": {
+    "adm-zip": "0.5.16",
+    "docx": "9.5.1",
+    "ffmpeg-static": "5.2.0",
+    "mariadb": "3.4.5",
+    "playwright-core": "1.63.0"
+  }
+}

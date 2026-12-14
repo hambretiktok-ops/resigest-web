@@ -94,6 +94,11 @@
                         <small class="field-error" th:if="${#fields.hasErrors('residentType')}" th:errors="*{residentType}"></small>
                     </div>
                     <div class="field">
+                        <label for="admissionDate">Fecha de ingreso *</label>
+                        <input type="date" id="admissionDate" th:field="*{admissionDate}" th:errorclass="input-error">
+                        <small class="field-error" th:if="${#fields.hasErrors('admissionDate')}" th:errors="*{admissionDate}"></small>
+                    </div>
+                    <div class="field">
                         <label for="status">Estado *</label>
                         <select id="status" th:field="*{status}" th:errorclass="input-error">
                             <option th:each="item : ${statuses}" th:value="${item}" th:text="${item}"></option>

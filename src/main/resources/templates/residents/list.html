@@ -40,7 +40,7 @@
 
         <!-- Buscador: formulario con metodo GET (los datos viajan en la URL ?buscar=...) -->
         <form class="search" th:action="@{/residentes}" method="get">
-            <input type="search" name="buscar" th:value="${searchText}"
+            <input type="search" name="buscar" maxlength="60" th:value="${searchText}"
                    placeholder="Buscar por nombre o documento" aria-label="Buscar residente">
             <button type="submit" class="btn btn-secondary">Buscar</button>
             <a class="btn btn-link" th:href="@{/residentes}" th:if="${searchText != null and !#strings.isEmpty(searchText)}">Limpiar</a>
@@ -55,6 +55,7 @@
                     <th>Documento</th>
                     <th>Torre / Apto</th>
                     <th>Celular</th>
+                    <th>Ingreso</th>
                     <th>Tipo</th>
                     <th>Estado</th>
                     <th class="actions-col">Acciones</th>
@@ -62,7 +63,7 @@
                 </thead>
                 <tbody>
                 <tr th:if="${#lists.isEmpty(residents)}">
-                    <td colspan="7" class="empty">No se encontraron residentes.</td>
+                    <td colspan="8" class="empty">No se encontraron residentes.</td>
                 </tr>
                 <tr th:each="resident : ${residents}">
                     <td>
@@ -72,6 +73,7 @@
                     <td th:text="${resident.documentType + ' ' + resident.documentNumber}">CC 123</td>
                     <td th:text="${'T' + resident.apartment.tower.towerNumber + ' - ' + resident.apartment.number}">T1 - 101</td>
                     <td th:text="${resident.phone}">300</td>
+                    <td th:text="${#temporals.format(resident.admissionDate, 'dd/MM/yyyy')}">01/01/2026</td>
                     <td th:text="${resident.residentType}">PROPIETARIO</td>
                     <td>
                         <span class="pill"

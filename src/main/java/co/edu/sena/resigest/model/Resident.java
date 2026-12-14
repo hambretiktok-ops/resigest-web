@@ -12,6 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -61,6 +62,10 @@ public class Resident {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_apartamento", nullable = false)
     private Apartment apartment;
+
+    /** Fecha de ingreso al conjunto, digitada en el formulario. */
+    @Column(name = "fecha_ingreso", nullable = false)
+    private LocalDate admissionDate;
 
     /** La fecha la asigna MySQL (DEFAULT CURRENT_TIMESTAMP); Java solo la lee. */
     @Column(name = "fecha_registro", insertable = false, updatable = false)
@@ -128,6 +133,14 @@ public class Resident {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public LocalDate getAdmissionDate() {
+        return admissionDate;
+    }
+
+    public void setAdmissionDate(LocalDate admissionDate) {
+        this.admissionDate = admissionDate;
     }
 
     public ResidentType getResidentType() {

@@ -12,6 +12,7 @@ import co.edu.sena.resigest.repository.TowerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -25,6 +26,8 @@ import java.util.List;
 @Service
 @Transactional(readOnly = true)
 public class ResidentService {
+
+    private static final LocalDate MIN_ADMISSION_DATE = LocalDate.of(2000, 1, 1);
 
     private final ResidentRepository residentRepository;
     private final ApartmentRepository apartmentRepository;
@@ -74,6 +77,7 @@ public class ResidentService {
         form.setEmail(resident.getEmail());
         form.setResidentType(resident.getResidentType());
         form.setStatus(resident.getStatus());
+        form.setAdmissionDate(resident.getAdmissionDate());
         form.setTowerNumber(resident.getApartment().getTower().getTowerNumber());
         form.setApartmentNumber(resident.getApartment().getNumber());
         return form;
@@ -130,7 +134,9 @@ public class ResidentService {
 
     /** Pasa los datos del formulario a la entidad (normalizando espacios y mayusculas). */
     private void copyFormToEntity(ResidentForm form, Resident resident) {
-        // Primero se valida el apartamento, antes de modificar el objeto
+        // Primero se validan las reglas de negocio, antes de modificar el objeto
+        validateDocument(form.getDocumentType(), form.getDocumentNumber().trim());
+        validateAdmissionDate(form.getAdmissionDate());
         Apartment apartment = findApartment(form.getTowerNumber(), form.getApartmentNumber());
         resident.setDocumentType(form.getDocumentType());
         resident.setDocumentNumber(form.getDocumentNumber().trim());
@@ -141,7 +147,32 @@ public class ResidentService {
         resident.setEmail(email == null || email.isBlank() ? null : email.trim().toLowerCase());
         resident.setResidentType(form.getResidentType());
         resident.setStatus(form.getStatus());
+        resident.setAdmissionDate(form.getAdmissionDate());
         resident.setApartment(apartment);
+    }
+
+    /** La longitud y los caracteres permitidos dependen del tipo de documento. */
+    private void validateDocument(String type, String number) {
+        String rule = switch (type) {
+            case "CC" -> "\\d{6,10}";
+            case "TI" -> "\\d{10,11}";
+            default -> "[A-Za-z0-9]{6,12}";
+        };
+        if (!number.matches(rule)) {
+            String detail = switch (type) {
+                case "CC" -> "La cédula debe tener entre 6 y 10 dígitos";
+                case "TI" -> "La tarjeta de identidad debe tener 10 u 11 dígitos";
+                default -> "El documento debe tener entre 6 y 12 letras o números";
+            };
+            throw new BusinessException("documentNumber", detail);
+        }
+    }
+
+    /** No se aceptan fechas anteriores al año 2000. */
+    private void validateAdmissionDate(LocalDate date) {
+        if (date.isBefore(MIN_ADMISSION_DATE)) {
+            throw new BusinessException("admissionDate", "La fecha de ingreso no puede ser anterior al año 2000");
+        }
     }
 
     /** Convierte "Torre 5, apto 303" en el apartamento real de la base de datos. */

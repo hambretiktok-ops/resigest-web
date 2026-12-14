@@ -57,6 +57,7 @@ CREATE TABLE residente (
     tipo_residente   ENUM('PROPIETARIO', 'ARRENDATARIO') NOT NULL,
     estado           ENUM('ACTIVO', 'INACTIVO') NOT NULL DEFAULT 'ACTIVO',
     id_apartamento   INT          NOT NULL,
+    fecha_ingreso    DATE         NOT NULL,
     fecha_registro   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT pk_residente PRIMARY KEY (id_residente),
     CONSTRAINT uq_residente_documento UNIQUE (numero_documento),
@@ -85,11 +86,11 @@ CROSS JOIN (SELECT 1 AS n UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT
 ORDER BY t.id_torre, p.n, a.n;
 
 -- Residentes de ejemplo
-INSERT INTO residente (tipo_documento, numero_documento, nombres, apellidos, telefono, correo, tipo_residente, estado, id_apartamento)
+INSERT INTO residente (tipo_documento, numero_documento, nombres, apellidos, telefono, correo, tipo_residente, estado, fecha_ingreso, id_apartamento)
 VALUES
-('CC', '1090456789', 'Laura Marcela', 'Pabon Rincon', '3104567890', 'laura.pabon@correo.com', 'PROPIETARIO', 'ACTIVO',
+('CC', '1090456789', 'Laura Marcela', 'Pabon Rincon', '3104567890', 'laura.pabon@correo.com', 'PROPIETARIO', 'ACTIVO', '2024-03-15',
     (SELECT a.id_apartamento FROM apartamento a JOIN torre t ON t.id_torre = a.id_torre WHERE t.numero_torre = 1 AND a.numero = '101')),
-('CC', '88234567', 'Jorge Enrique', 'Villamizar Ortega', '3157894561', 'jorge.villamizar@correo.com', 'ARRENDATARIO', 'ACTIVO',
+('CC', '88234567', 'Jorge Enrique', 'Villamizar Ortega', '3157894561', 'jorge.villamizar@correo.com', 'ARRENDATARIO', 'ACTIVO', '2025-07-01',
     (SELECT a.id_apartamento FROM apartamento a JOIN torre t ON t.id_torre = a.id_torre WHERE t.numero_torre = 3 AND a.numero = '204')),
-('CE', 'E7654321', 'Maria Gabriela', 'Contreras Lugo', '3201239876', NULL, 'ARRENDATARIO', 'INACTIVO',
+('CE', 'E7654321', 'Maria Gabriela', 'Contreras Lugo', '3201239876', NULL, 'ARRENDATARIO', 'INACTIVO', '2023-11-20',
     (SELECT a.id_apartamento FROM apartamento a JOIN torre t ON t.id_torre = a.id_torre WHERE t.numero_torre = 7 AND a.numero = '302'));

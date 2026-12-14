@@ -118,3 +118,12 @@ git remote add origin https://github.com/hambretiktok-ops/resigest-web.git
 git push -u origin main
 git push origin develop feature/residentes-web --tags
 ```
+
+## 8. Pruebas (v1.1.0 – GA7-220501096-AA3-EV02)
+
+Nuevo campo **Fecha de ingreso** y validaciones reforzadas. Si la base ya existe, ejecutar
+`database/actualizacion_v1.1.0.sql` (el script de pruebas también lo hace).
+
+Con MariaDB y la aplicación en ejecución, abrir `pruebas/EJECUTAR_PRUEBAS.bat`
+(o `npm install`, `npx playwright-core install ffmpeg` y `npm run pruebas`).
+Genera los pantallazos, el video, el documento Word y el ZIP de entrega.
